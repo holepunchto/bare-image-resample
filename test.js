@@ -53,6 +53,15 @@ test('rejects a source buffer smaller than its dimensions', (t) => {
   )
 })
 
+test('accepts a source in a wider typed array', (t) => {
+  const data = Uint8Array.from({ length: 2 * 2 * 4 }, (_, i) => i * 16)
+
+  t.alike(
+    resize({ width: 2, height: 2, data: new Uint32Array(data.buffer) }, 1).data,
+    resize({ width: 2, height: 2, data }, 1).data
+  )
+})
+
 test('rejects non-positive source dimensions', (t) => {
   for (const image of [
     { width: 0, height: 4 },
