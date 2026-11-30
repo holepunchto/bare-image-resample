@@ -17,6 +17,30 @@ static const int64_t BYTES_PER_PIXEL = 4;
 // the allocator. 256 Mpx at 4 bytes per pixel covers up to a 16384x16384 image.
 #define BARE_IMAGE_RESAMPLE_MAX_PIXELS (1ull << 28)
 
+static inline size_t
+bare_image_resample__typedarray_element_size(js_typedarray_type_t type) {
+  switch (type) {
+  case js_int8array:
+  case js_uint8array:
+  case js_uint8clampedarray:
+    return 1;
+  case js_int16array:
+  case js_uint16array:
+  case js_float16array:
+    return 2;
+  case js_int32array:
+  case js_uint32array:
+  case js_float32array:
+    return 4;
+  case js_float64array:
+  case js_bigint64array:
+  case js_biguint64array:
+    return 8;
+  }
+
+  return 0;
+}
+
 static js_value_t *
 bare_image_resample_resize(js_env_t *env, js_callback_info_t *info) {
   int err;
@@ -29,10 +53,13 @@ bare_image_resample_resize(js_env_t *env, js_callback_info_t *info) {
 
   assert(argc == 5);
 
+  js_typedarray_type_t source_type;
   uint8_t *source;
   size_t source_len;
-  err = js_get_typedarray_info(env, argv[0], NULL, (void **) &source, &source_len, NULL, NULL);
+  err = js_get_typedarray_info(env, argv[0], &source_type, (void **) &source, &source_len, NULL, NULL);
   assert(err == 0);
+
+  source_len *= bare_image_resample__typedarray_element_size(source_type);
 
   int64_t source_width;
   err = js_get_value_int64(env, argv[1], &source_width);
