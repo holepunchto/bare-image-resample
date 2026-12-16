@@ -5,7 +5,7 @@ find_package(cmake-fetch REQUIRED PATHS node_modules/cmake-fetch)
 
 project(bare_image_resample C)
 
-fetch_package("github:nothings/stb#2186693" SOURCE_DIR stb)
+fetch_package("github:nothings/stb_image_resize#a4f303e" SOURCE_DIR stb)
 
 add_bare_module(bare_image_resample)
 
